@@ -1,0 +1,1875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Learner Profiling System — Teacher's Edition</title>
+<script src="xlsx.full.min.js"></script>
+<style>
+:root{
+  --deped-blue:#003366; --deped-dark:#001F3F; --deped-light:#0055A5;
+  --deped-gold:#FFC72C; --deped-red:#CE1126;
+  --bg:#f1f5f9; --card:#fff; --border:#e2e8f0;
+  --text:#1e293b; --text-soft:#64748b; --text-faint:#94a3b8;
+  --ok:#059669; --ok-bg:#d1fae5;
+  --warn:#d97706; --warn-bg:#fef3c7;
+  --danger:#dc2626; --danger-bg:#fee2e2;
+  --info:#2563eb; --info-bg:#dbeafe;
+  --radius:10px;
+  --shadow:0 1px 3px rgba(15,23,42,.08),0 1px 2px rgba(15,23,42,.04);
+  --shadow-md:0 4px 12px rgba(15,23,42,.10);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:14px}
+
+header.app-header{background:var(--deped-blue);color:#fff;border-bottom:4px solid var(--deped-gold);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:40}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-logo{width:44px;height:44px;border-radius:50%;background:#fff;color:var(--deped-blue);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;border:2px solid var(--deped-gold);flex-shrink:0}
+.brand-titles h1{font-size:15px;font-weight:800;letter-spacing:.4px;text-transform:uppercase}
+.brand-titles p{font-size:11px;color:var(--deped-gold);font-weight:600}
+.header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;font-size:12.5px;font-weight:700;transition:all .15s;white-space:nowrap;border:1px solid transparent}
+.btn-primary{background:var(--deped-blue);color:#fff}.btn-primary:hover{background:var(--deped-dark)}
+.btn-gold{background:var(--deped-gold);color:var(--deped-dark)}.btn-gold:hover{background:#f0b800}
+.btn-ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25)}.btn-ghost:hover{background:rgba(255,255,255,.22)}
+.btn-outline{background:#fff;border:1px solid var(--border);color:var(--text)}.btn-outline:hover{background:#f8fafc;border-color:#cbd5e1}
+.btn-danger{background:var(--danger);color:#fff}.btn-danger:hover{background:#b91c1c}
+.btn-sm{padding:5px 10px;font-size:11.5px;border-radius:6px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+.app-shell{max-width:1320px;margin:0 auto;padding:18px 20px 40px}
+.banner{background:#0f172a;color:#e2e8f0;font-size:11px;padding:6px 20px;border-bottom:1px solid #1e293b;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.banner b{color:var(--deped-gold)}
+.layout{display:flex;gap:18px;align-items:flex-start}
+.sidebar{width:230px;flex-shrink:0;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.sidebar-head{padding:12px 14px;background:#f8fafc;border-bottom:1px solid var(--border);font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--text-soft);display:flex;justify-content:space-between;align-items:center}
+.nav{padding:6px}
+.nav-btn{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border-radius:8px;font-size:12.5px;font-weight:700;color:var(--text-soft);transition:all .12s;text-align:left}
+.nav-btn:hover{background:#f1f5f9;color:var(--text)}
+.nav-btn.active{background:var(--deped-blue);color:#fff;box-shadow:var(--shadow)}
+.nav-btn .ico{width:18px;text-align:center;font-size:14px}
+.main{flex:1;min-width:0}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:16px}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:16px}
+.card-head h2{font-size:17px;font-weight:800;color:var(--deped-blue)}
+.card-head p{font-size:11.5px;color:var(--text-soft);margin-top:2px}
+.eyebrow{display:inline-block;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;padding:3px 8px;border-radius:5px;margin-bottom:6px}
+.eyebrow.blue{background:#dbeafe;color:var(--deped-blue)}
+.eyebrow.gold{background:#fef3c7;color:#92400e}
+.eyebrow.green{background:var(--ok-bg);color:#065f46}
+.eyebrow.red{background:var(--danger-bg);color:#991b1b}
+.eyebrow.purple{background:#ede9fe;color:#5b21b6}
+
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11.5px;font-weight:700;color:var(--text-soft);margin-bottom:5px}
+.field label .req{color:var(--danger)}
+.input,.select,.textarea{width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;font-size:13px;color:var(--text);transition:border-color .12s,box-shadow .12s}
+.input:focus,.select:focus,.textarea:focus{outline:none;border-color:var(--deped-light);box-shadow:0 0 0 3px rgba(0,85,165,.12)}
+.textarea{resize:vertical;min-height:64px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:820px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.hint{font-size:10.5px;color:var(--text-faint);margin-top:3px}
+
+.pill-group{display:flex;flex-wrap:wrap;gap:6px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid #cbd5e1;border-radius:999px;font-size:11.5px;font-weight:600;cursor:pointer;background:#fff;transition:all .12s}
+.pill input{display:none}
+.pill:hover{border-color:var(--deped-light)}
+.pill.checked{background:var(--deped-blue);color:#fff;border-color:var(--deped-blue)}
+.pill.checked .dot{background:var(--deped-gold)}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:#cbd5e1;transition:background .12s}
+.pill.red.checked{background:var(--danger);border-color:var(--danger)}
+.pill.gold.checked{background:#d97706;border-color:#d97706}
+.pill.green.checked{background:var(--ok);border-color:var(--ok)}
+
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:8px}
+table.roster{width:100%;border-collapse:collapse;font-size:12.5px}
+table.roster th{background:#f8fafc;text-align:left;padding:10px 12px;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-soft);font-weight:800;border-bottom:1px solid var(--border);white-space:nowrap}
+table.roster td{padding:9px 12px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+table.roster tr:hover td{background:#f8fafc}
+table.roster tr:last-child td{border-bottom:none}
+
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.2px}
+.badge.cat-A{background:var(--ok-bg);color:#065f46}
+.badge.cat-B{background:var(--info-bg);color:#1e40af}
+.badge.cat-C{background:var(--warn-bg);color:#92400e}
+.badge.cat-D{background:var(--danger-bg);color:#991b1b}
+.badge.gray{background:#f1f5f9;color:var(--text-soft)}
+.badge.flag{background:#ede9fe;color:#5b21b6;margin:1px 2px;font-size:9.5px}
+.badge.flag.aral{background:#fef3c7;color:#92400e}
+.badge.flag.sbfp{background:#d1fae5;color:#065f46}
+.badge.flag.lardo{background:#fee2e2;color:#991b1b}
+.badge.flag.pwd{background:#dbeafe;color:#1e40af}
+.badge.flag.ip{background:#fce7f3;color:#9d174d}
+.badge.flag.risk{background:#fef2f2;color:#b91c1c}
+
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px;background:#f8fafc;border:1px solid var(--border);border-radius:8px;margin-bottom:14px}
+.toolbar .input,.toolbar .select{max-width:200px;padding:6px 9px;font-size:12px}
+.toolbar .spacer{flex:1}
+
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.62);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;padding:20px;z-index:100}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.3);width:100%;max-width:640px;max-height:90vh;overflow:auto}
+.modal.wide{max-width:960px}
+.modal-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;background:#fff;border-radius:14px 14px 0 0;z-index:2}
+.modal-head h3{font-size:15px;font-weight:800;color:var(--deped-blue)}
+.modal-body{padding:20px}
+.modal-foot{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:0;background:#fff;border-radius:0 0 14px 14px}
+.close-x{font-size:20px;color:var(--text-faint);padding:2px 6px;border-radius:6px}
+.close-x:hover{background:#f1f5f9;color:var(--text)}
+
+.empty{text-align:center;padding:48px 20px;color:var(--text-faint)}
+.empty .big{font-size:40px;margin-bottom:10px;opacity:.5}
+.empty h3{font-size:15px;color:var(--text-soft);font-weight:700;margin-bottom:4px}
+.empty p{font-size:12px;margin-bottom:16px}
+
+.lock-screen{position:fixed;inset:0;background:linear-gradient(135deg,var(--deped-dark),var(--deped-blue));display:none;align-items:center;justify-content:center;padding:20px;z-index:200}
+.lock-screen.active{display:flex}
+.lock-box{background:#fff;border-radius:16px;padding:36px 30px;max-width:360px;width:100%;text-align:center;box-shadow:0 30px 60px rgba(0,0,0,.4)}
+.lock-icon{width:64px;height:64px;border-radius:50%;background:var(--info-bg);color:var(--deped-blue);display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 16px}
+.lock-box h2{font-size:18px;color:var(--deped-blue);font-weight:800;margin-bottom:4px}
+.lock-box p{font-size:12px;color:var(--text-soft);margin-bottom:20px}
+.pin-input{width:100%;padding:12px;text-align:center;letter-spacing:8px;font-size:20px;font-weight:800;font-family:monospace;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:12px}
+.pin-input:focus{outline:none;border-color:var(--deped-light);box-shadow:0 0 0 3px rgba(0,85,165,.15)}
+.err{color:var(--danger);font-size:11.5px;font-weight:700;margin-bottom:10px;display:none}
+.err.show{display:block}
+
+.drop-zone{border:2px dashed #cbd5e1;border-radius:12px;padding:32px 20px;text-align:center;background:#f8fafc;transition:all .15s;cursor:pointer}
+.drop-zone:hover,.drop-zone.dragover{border-color:var(--deped-light);background:#eff6ff}
+.drop-zone .icon{font-size:36px;color:var(--deped-light);margin-bottom:8px}
+.drop-zone h4{font-size:14px;font-weight:800;color:var(--text);margin-bottom:4px}
+.drop-zone p{font-size:11.5px;color:var(--text-soft)}
+
+.alert{padding:12px 14px;border-radius:8px;font-size:12px;margin-bottom:14px;display:flex;gap:10px;align-items:flex-start}
+.alert.warn{background:var(--warn-bg);border:1px solid #fcd34d;color:#78350f}
+.alert.info{background:var(--info-bg);border:1px solid #93c5fd;color:#1e3a8a}
+.alert.ok{background:var(--ok-bg);border:1px solid #6ee7b7;color:#065f46}
+.alert .ic{font-size:16px;flex-shrink:0;line-height:1}
+
+.school-context{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:14px 16px;font-size:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.school-context .item{display:flex;flex-direction:column;gap:2px}
+.school-context .lbl{font-size:10px;font-weight:800;color:#1e40af;text-transform:uppercase;letter-spacing:.5px}
+.school-context .val{font-weight:700;color:#0f172a;font-size:12.5px}
+
+/* How to Use page */
+.howto-step{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--border)}
+.howto-step:last-child{border-bottom:none}
+.howto-num{width:36px;height:36px;border-radius:50%;background:var(--deped-blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;flex-shrink:0}
+.howto-body h4{font-size:13.5px;font-weight:800;color:var(--deped-blue);margin-bottom:4px}
+.howto-body p{font-size:12.5px;color:var(--text-soft);line-height:1.65}
+.howto-body ul{font-size:12.5px;color:var(--text-soft);line-height:1.7;padding-left:18px;margin-top:4px}
+.howto-body code{background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:11.5px;font-family:ui-monospace,Menlo,monospace}
+
+.faq-item{padding:12px 0;border-bottom:1px solid var(--border)}
+.faq-item:last-child{border-bottom:none}
+.faq-q{font-size:12.5px;font-weight:800;color:var(--deped-blue);margin-bottom:4px}
+.faq-a{font-size:12px;color:var(--text-soft);line-height:1.65}
+
+/* Developer card at bottom of How to Use */
+.dev-card{border:1px solid var(--border);border-radius:12px;padding:20px;background:linear-gradient(180deg,#f8fafc,#fff);margin-top:20px}
+.dev-hero{display:flex;gap:16px;align-items:center}
+.dev-avatar{width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,var(--deped-blue),var(--deped-light));color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;flex-shrink:0;border:4px solid var(--deped-gold);overflow:hidden;box-shadow:var(--shadow-md)}
+.dev-avatar img{width:100%;height:100%;object-fit:cover}
+.dev-info h3{font-size:16px;font-weight:900;color:var(--deped-blue)}
+.dev-info .tagline{font-size:11.5px;color:var(--text-soft);margin-top:2px}
+.dev-bio{max-width:720px;margin:14px 0 0;font-size:12.5px;color:var(--text-soft);line-height:1.65}
+.dev-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:16px}
+.dev-link{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--border);border-radius:10px;background:#fff;transition:all .12s;text-decoration:none;color:inherit}
+.dev-link:hover{border-color:var(--deped-light);background:#f8fafc;transform:translateY(-1px);box-shadow:var(--shadow-md)}
+.dev-link .ic{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.dev-link .ic.github{background:#0f172a;color:#fff}
+.dev-link .ic.blog{background:#10b981;color:#fff}
+.dev-link .ic.heart{background:#ef4444;color:#fff}
+.dev-link .lbl{font-size:10px;font-weight:800;color:var(--text-soft);text-transform:uppercase;letter-spacing:.5px}
+.dev-link .val{font-size:12px;font-weight:700;color:var(--deped-blue)}
+
+.crypto-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:12px}
+.crypto-card{border:1px solid var(--border);border-radius:10px;padding:12px;background:#fff}
+.crypto-card .coin{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:900;margin-bottom:6px}
+.crypto-card .coin .sym{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:900}
+.crypto-card .coin .sym.btc{background:#f7931a}
+.crypto-card .coin .sym.bch{background:#8dc351}
+.crypto-card .coin .sym.doge{background:#c2a633}
+.crypto-card .addr{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;word-break:break-all;background:#f8fafc;padding:6px 8px;border:1px solid var(--border);border-radius:6px;color:var(--text);line-height:1.5}
+.crypto-card .copy-btn{margin-top:6px}
+
+@media print{
+  body *{visibility:hidden!important}
+  #print-area,#print-area *{visibility:visible!important}
+  #print-area{position:absolute;left:0;top:0;width:100%;background:#fff!important;color:#000!important;padding:16px;font-size:10.5pt}
+  .no-print{display:none!important}
+  @page{margin:12mm}
+}
+#print-area{display:none}
+body.printing #print-area{display:block}
+body.printing .app-shell,body.printing header,body.printing .banner{display:none}
+
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mt{margin-top:12px}.mb{margin-bottom:12px}
+.text-soft{color:var(--text-soft)}.text-faint{color:var(--text-faint)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.small{font-size:11px}
+.center{text-align:center}
+.divider{height:1px;background:var(--border);margin:16px 0}
+.hidden{display:none!important}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--deped-dark);color:#fff;padding:11px 20px;border-radius:10px;font-size:12.5px;font-weight:700;box-shadow:var(--shadow-md);z-index:300;opacity:0;transition:all .3s;pointer-events:none;max-width:90vw}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.toast.ok{background:var(--ok)}.toast.err{background:var(--danger)}
+</style>
+</head>
+<body>
+
+<header class="app-header no-print">
+  <div class="brand">
+    <div class="brand-logo">🎓</div>
+    <div class="brand-titles">
+      <h1>School Learner Profiling System - Beta v.1.17</h1>
+      <p>Teacher's Edition • Offline • Kinder to Grade 6</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-ghost btn-sm" onclick="exportBackup()">⬇ Export Backup</button>
+    <button class="btn btn-ghost btn-sm" onclick="document.getElementById('import-file').click()">⬆ Restore</button>
+    <input type="file" id="import-file" accept=".json" class="hidden" onchange="importBackup(event)">
+    <button class="btn btn-gold btn-sm" onclick="lockScreen()">🔒 Lock</button>
+  </div>
+</header>
+
+<div class="banner no-print">
+  <span>🔒 <b>All data stays on this laptop.</b> Nothing is uploaded. Export a backup regularly.</span>
+  <span>‼️ <b>This app is still in beta, and is currently in testing, expect bugs.</span>
+  <span id="storage-status" class="mono small">Loading…</span>
+</div>
+
+<div id="lock-screen" class="lock-screen active no-print">
+  <div class="lock-box">
+    <div class="lock-icon">🔐</div>
+    <h2>Learner Profiling System</h2>
+    <p>Enter your local PIN to open the teacher dashboard. (Default:1234)</p>
+    <input type="password" id="lock-pin" class="pin-input" maxlength="6" placeholder="••••" autocomplete="off">
+    <p id="lock-err" class="err">Incorrect PIN. Try again.</p>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="unlockScreen()">Unlock</button>
+    <p class="small text-faint mt" id="lock-setup-hint"></p>
+  </div>
+</div>
+
+<div class="app-shell" id="app-shell" style="display:none">
+  <div class="layout">
+    <aside class="sidebar no-print">
+      <div class="sidebar-head">
+        <span>Teacher Menu</span>
+        <span id="learner-count" class="badge gray">0</span>
+      </div>
+      <nav class="nav">
+        <button class="nav-btn active" data-view="roster" onclick="switchView('roster')"><span class="ico">👥</span> Class Roster</button>
+        <button class="nav-btn" data-view="import" onclick="switchView('import')"><span class="ico">📥</span> Import SF1</button>
+        <button class="nav-btn" data-view="add" onclick="switchView('add')"><span class="ico">➕</span> Add Learner</button>
+        <button class="nav-btn" data-view="backup" onclick="switchView('backup')"><span class="ico">💾</span> Backup &amp; Restore</button>
+        <button class="nav-btn" data-view="howto" onclick="switchView('howto')"><span class="ico">📖</span> How to Use</button>
+      </nav>
+      <div class="sidebar-head" style="margin-top:4px">Current Class</div>
+      <div id="sidebar-school-info" style="padding:12px 14px;font-size:11px;color:var(--text-soft);line-height:1.6">
+        <em>No SF1 imported yet.</em>
+      </div>
+    </aside>
+
+    <main class="main">
+
+      <section id="view-roster">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow blue">Class Overview</span>
+              <h2>Class Roster &amp; Profiling</h2>
+              <p>Track every learner's literacy, numeracy, home learning support, and program flags at a glance.</p>
+            </div>
+            <div class="row">
+              <button class="btn btn-outline btn-sm" onclick="switchView('import')">📥 Import SF1</button>
+              <button class="btn btn-primary btn-sm" onclick="openProfile(null)">➕ Add Learner</button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <input type="text" id="f-search" class="input" placeholder="Search name or LRN…" oninput="renderRoster()">
+            <select id="f-grade" class="select" onchange="renderRoster()"><option value="">All grades</option></select>
+            <select id="f-cat" class="select" onchange="renderRoster()">
+              <option value="">All categories</option>
+              <option value="A">A — Home can reinforce</option>
+              <option value="B">B — Partial home support</option>
+              <option value="C">C — Low home support</option>
+              <option value="D">D — Needs follow-up</option>
+              <option value="UNSET">Not yet profiled</option>
+            </select>
+            <select id="f-flag" class="select" onchange="renderRoster()">
+              <option value="">All learners</option>
+              <option value="aral">ARAL recipient</option>
+              <option value="sbfp">SBFP recipient</option>
+              <option value="lardo">LARDO</option>
+              <option value="pwd">PWD</option>
+              <option value="ip">IP member</option>
+              <option value="risk">Has risk flags</option>
+            </select>
+            <select id="f-order" class="select" onchange="renderRoster()">
+              <option value="sf1">SF1 order (Male first, then Female)</option>
+              <option value="lastname">Sort by last name</option>
+              <option value="firstname">Sort by first name</option>
+            </select>
+            <div class="spacer"></div>
+            <span class="small text-soft" id="filter-count"></span>
+          </div>
+
+          <div id="roster-container"></div>
+        </div>
+      </section>
+
+      <section id="view-import" class="hidden">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow gold">SF1 Auto-Import</span>
+              <h2>Import School Form 1</h2>
+              <p>Upload your LIS-exported SF1 (.xls / .xlsx). Identity fields are captured automatically — teacher then fills in profiling data.</p>
+            </div>
+          </div>
+
+          <div id="xlsx-status"></div>
+          <div class="divider"></div>
+
+          <div class="field">
+            <span class="eyebrow blue">Method A — Upload File</span>
+            <div id="drop-zone" class="drop-zone mt" onclick="document.getElementById('sf1-file').click()">
+              <div class="icon">📄</div>
+              <h4>Click to choose SF1 file, or drag &amp; drop here</h4>
+              <p>Accepts .xls or .xlsx from LIS export</p>
+            </div>
+            <input type="file" id="sf1-file" accept=".xls,.xlsx" class="hidden" onchange="handleSF1File(event)">
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="field">
+            <span class="eyebrow gold">Method B — Paste SF1 Table (fallback)</span>
+            <p class="hint mb">No library? No problem. Open your SF1 in Excel, copy all cells, and paste below.</p>
+            <textarea id="sf1-paste" class="textarea" rows="6" placeholder="Paste SF1 rows here (tab-separated)…"></textarea>
+            <button class="btn btn-outline btn-sm mt" onclick="handleSF1Paste()">Parse Pasted Rows</button>
+          </div>
+
+          <div id="import-preview" class="mt"></div>
+        </div>
+      </section>
+
+      <section id="view-add" class="hidden">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow green">New Record</span>
+              <h2>Add a Single Learner</h2>
+              <p>Quick entry for one learner.</p>
+            </div>
+          </div>
+          <div id="quick-add-form"></div>
+        </div>
+      </section>
+
+      <section id="view-backup" class="hidden">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow red">Data Safety</span>
+              <h2>Backup &amp; Restore</h2>
+              <p>Your data lives only on this laptop. Export regularly to keep it safe.</p>
+            </div>
+          </div>
+
+          <div class="grid g2">
+            <div style="border:1px solid var(--border);border-radius:10px;padding:16px">
+              <h3 style="font-size:13px;font-weight:800;color:var(--deped-blue);margin-bottom:6px">⬇ Export Backup</h3>
+              <p class="small text-soft mb">Download a JSON file with all learners, programs, flags, and school context.</p>
+              <button class="btn btn-primary btn-sm" onclick="exportBackup()">Download backup file</button>
+            </div>
+            <div style="border:1px solid var(--border);border-radius:10px;padding:16px">
+              <h3 style="font-size:13px;font-weight:800;color:var(--deped-blue);margin-bottom:6px">⬆ Restore from Backup</h3>
+              <p class="small text-soft mb">Merges by LRN — never overwrites profiling data.</p>
+              <button class="btn btn-outline btn-sm" onclick="document.getElementById('import-file').click()">Choose backup file</button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="grid g2">
+            <div style="border:1px solid var(--border);border-radius:10px;padding:16px">
+              <h3 style="font-size:13px;font-weight:800;color:var(--deped-blue);margin-bottom:6px">🔑 Change Lock PIN</h3>
+              <div class="row">
+                <input type="password" id="pin-new" class="input" placeholder="New PIN (4–6 digits)" style="max-width:200px" maxlength="6">
+                <button class="btn btn-outline btn-sm" onclick="changePin()">Update PIN</button>
+              </div>
+            </div>
+            <div style="border:1px solid var(--border);border-radius:10px;padding:16px">
+              <h3 style="font-size:13px;font-weight:800;color:var(--danger);margin-bottom:6px">⚠ Danger Zone</h3>
+              <button class="btn btn-danger btn-sm" onclick="wipeAll()">Delete all data</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-howto" class="hidden">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow blue">Guide</span>
+              <h2>How to Use This App</h2>
+              <p>Quick-start guide, common questions, and information about the developer.</p>
+            </div>
+          </div>
+
+          <h3 style="font-size:14px;font-weight:800;color:var(--deped-blue);margin-bottom:4px">🚀 Quick Start (5 steps)</h3>
+          <div>
+            <div class="howto-step">
+              <div class="howto-num">1</div>
+              <div class="howto-body">
+                <h4>Import your SF1</h4>
+                <p>Click <b>📥 Import SF1</b> in the left menu. Drag your LIS-exported <code>.xls</code> or <code>.xlsx</code> file into the drop zone (or click to browse). The app will auto-detect your school name, division, grade level, section, and all learners.</p>
+                <ul>
+                  <li>Review the preview table — untick any learner you don't want to import.</li>
+                  <li>Learners already in the system are flagged "Exists — identity update"; their profiling data will <b>not</b> be overwritten.</li>
+                  <li>Click <b>📥 Import Selected Learners</b> to save.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="howto-step">
+              <div class="howto-num">2</div>
+              <div class="howto-body">
+                <h4>Fill in each learner's profile</h4>
+                <p>From the Class Roster, click the <b>✎</b> pencil button on any learner. Fill in:</p>
+                <ul>
+                  <li><b>Academic Levels</b> — Reading, Writing, Numeracy (Independent / Instructional / Frustration / Non-Reader / Not assessed)</li>
+                  <li><b>Home Learning Support</b> — Guardian literacy, availability, responsiveness, home environment, languages</li>
+                  <li><b>Programs &amp; Flags</b> — ARAL, SBFP, LARDO, PWD, IP, plus any risk flags you observe</li>
+                </ul>
+                <p>The app suggests a <b>Home-Support Category (A/B/C/D)</b> based on your inputs. You can override it if you disagree.</p>
+              </div>
+            </div>
+            <div class="howto-step">
+              <div class="howto-num">3</div>
+              <div class="howto-body">
+                <h4>Read the category at a glance</h4>
+                <ul>
+                  <li><b>A — Home can reinforce</b>: Guardian literate, available, responsive. Send home practice.</li>
+                  <li><b>B — Partial home support</b>: Some support at home. Targeted take-home packs.</li>
+                  <li><b>C — Low home support</b>: Low guardian literacy AND availability. <b>Priority for in-school intervention.</b></li>
+                  <li><b>D — Needs follow-up</b>: Insufficient information. Schedule a home visit.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="howto-step">
+              <div class="howto-num">4</div>
+              <div class="howto-body">
+                <h4>Print a learner sheet</h4>
+                <p>Click the <b>🖨</b> printer button on any learner. A DepEd-formatted one-pager opens in the browser print dialog — with school header, identity, academic levels, home support, programs, and signature lines for Class Adviser and School Head. Perfect for parent conferences or hard-copy requests from the school head.</p>
+              </div>
+            </div>
+            <div class="howto-step">
+              <div class="howto-num">5</div>
+              <div class="howto-body">
+                <h4>Back up your data</h4>
+                <p>Your data lives <b>only on this laptop</b>. Click <b>⬇ Export Backup</b> in the top-right corner at least once a week (or after big updates). The backup is a single JSON file — keep it in Google Drive, a USB, or email it to yourself.</p>
+                <ul>
+                  <li>To restore on a new laptop: install this app, click <b>⬆ Restore</b>, choose your backup file.</li>
+                  <li>Restoring <b>merges by LRN</b> — it never overwrites profiling data you've already entered.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <h3 style="font-size:14px;font-weight:800;color:var(--deped-blue);margin-bottom:8px">❓ Frequently Asked Questions</h3>
+          <div>
+            <div class="faq-item">
+              <div class="faq-q">What if the SF1 import fails or the columns look wrong?</div>
+              <div class="faq-a">Use the <b>Paste</b> fallback on the Import page. Open your SF1 in Excel, select all cells (Ctrl+A), copy, and paste into the box. Or add learners one at a time via <b>➕ Add Learner</b>.</div>
+            </div>
+            <div class="faq-item">
+              <div class="faq-q">Where is my data stored? Is it safe?</div>
+              <div class="faq-a">All data is stored in your browser's local IndexedDB database — <b>on this laptop only</b>. Nothing is uploaded to any server. The PIN lock is a convenience barrier, not encryption — anyone with access to your unlocked laptop and technical skills could read the database. Treat this laptop like you'd treat a paper record.</div>
+            </div>
+            <div class="faq-item">
+              <div class="faq-q">Why is there a "Not yet profiled" ⏳ badge?</div>
+              <div class="faq-a">That learner was imported from SF1 but hasn't had their reading, writing, numeracy, or home-support info filled in yet. Open their profile to complete it.</div>
+            </div>
+            <div class="faq-item">
+              <div class="faq-q">How do I move my data to a new laptop?</div>
+              <div class="faq-a">On the old laptop: <b>⬇ Export Backup</b>. Copy the JSON file to the new laptop. On the new laptop: install this app, click <b>⬆ Restore</b>, pick the file. Done.</div>
+            </div>
+            <div class="faq-item">
+              <div class="faq-q">Can I change the sort order in the roster?</div>
+              <div class="faq-a">Yes. Use the <b>SF1 order / by last name / by first name</b> dropdown in the toolbar. SF1 order is the default — it matches your official SF1 listing (all males first in their SF1 order, then all females in their SF1 order).</div>
+            </div>
+            <div class="faq-item">
+              <div class="faq-q">What does the "Others" risk flag do?</div>
+              <div class="faq-a">Checking it reveals a free-text field where you can describe a specific risk factor you've observed that isn't covered by the preset tags (e.g. "Frequently late due to helping at family farm").</div>
+            </div>
+          </div>
+
+          <div class="dev-card">
+            <div class="dev-hero">
+              <div class="dev-avatar">
+                <!-- 🔽 Replace with your image: <img src="your-photo.jpg" alt="Developer"> -->
+                <!-- The initials/emoji below will show if no image is set -->
+                👨‍💻
+              </div>
+              <div class="dev-info">
+                <h3>Rey Apas</h3>
+                <div class="tagline">Teacher • Developer • Open-Source Advocate</div>
+              </div>
+            </div>
+            <p class="dev-bio">
+              This Learner Profiling System was built for public elementary school teachers in the Philippines
+              to help identify learners who need in-school reading and numeracy intervention based on their
+              home learning support context. It's offline-first and privacy-first — your learners' data never
+              leaves your laptop. If this tool saves you time, consider supporting further development.
+            </p>
+            <div class="dev-links">
+              <a class="dev-link" href="https://github.com/frostedREY/AES-Learners-Profiling" target="_blank" rel="noopener">
+                <div class="ic github">🐙</div>
+                <div><div class="lbl">GitHub Repository</div><div class="val">github.com/frostedREY</div></div>
+              </a>
+              <a class="dev-link" href="https://eduvibeswithrey.blogspot.com/p/my-learning-journey.html#" target="_blank" rel="noopener">
+                <div class="ic blog">✍</div>
+                <div><div class="lbl">Blog / Site</div><div class="val">eduvibeswithrey.blogspot.com</div></div>
+              </a>
+              <a class="dev-link" href="#crypto-section" onclick="event.preventDefault();document.getElementById('crypto-section').scrollIntoView({behavior:'smooth'})">
+                <div class="ic heart">💖</div>
+                <div><div class="lbl">Support</div><div class="val">Crypto donations below</div></div>
+              </a>
+            </div>
+
+            <div class="divider"></div>
+
+            <div id="crypto-section">
+              <h3 style="font-size:13px;font-weight:800;color:var(--deped-blue);margin-bottom:4px">💖 Support the Developer</h3>
+              <p class="small text-soft">If this tool helped you, any amount is appreciated. Click any address to copy.</p>
+              <div class="crypto-grid">
+                <div class="crypto-card">
+                  <div class="coin"><span class="sym btc">₿</span> Bitcoin (BTC)</div>
+                  <div class="addr" id="addr-btc">bc1qmfvum9q2p27vdsc27gxt43m3yyj9nagt9w9mp5</div>
+                  <button class="btn btn-outline btn-sm copy-btn" onclick="copyText('addr-btc')">📋 Copy BTC</button>
+                </div>
+                <div class="crypto-card">
+                  <div class="coin"><span class="sym bch">B</span> Bitcoin Cash (BCH)</div>
+                  <div class="addr" id="addr-bch">bitcoincash:qq8qeml0jmum4sklt3s9ygw30wjxvra7ey930gqq75</div>
+                  <button class="btn btn-outline btn-sm copy-btn" onclick="copyText('addr-bch')">📋 Copy BCH</button>
+                </div>
+                <div class="crypto-card">
+                  <div class="coin"><span class="sym doge">Ð</span> Dogecoin (DOGE)</div>
+                  <div class="addr" id="addr-doge">D9Ay5ACZL5PiUdEUuU33Hu34abQNZVGERB</div>
+                  <button class="btn btn-outline btn-sm copy-btn" onclick="copyText('addr-doge')">📋 Copy DOGE</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<div id="profile-overlay" class="overlay no-print">
+  <div class="modal wide">
+    <div class="modal-head">
+      <h3 id="profile-title">Learner Profile</h3>
+      <button class="close-x" onclick="closeProfile()">✕</button>
+    </div>
+    <div class="modal-body" id="profile-body"></div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeProfile()">Cancel</button>
+      <button class="btn btn-primary" id="profile-save-btn" onclick="saveProfile()">💾 Save Profile</button>
+    </div>
+  </div>
+</div>
+
+<div id="confirm-overlay" class="overlay no-print">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-head"><h3 id="confirm-title">Confirm</h3></div>
+    <div class="modal-body"><p id="confirm-msg" class="text-soft"></p></div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeConfirm()">Cancel</button>
+      <button class="btn btn-danger" id="confirm-yes">Yes, continue</button>
+    </div>
+  </div>
+</div>
+
+<div id="print-area"></div>
+<div id="toast" class="toast"></div>
+
+<script>
+/* ==========================================================
+   CONSTANTS
+   ========================================================== */
+const DB_NAME='learner_profiling_v1';
+const STORE='learners', META_STORE='meta';
+const GRADES=['Kinder','Grade 1','Grade 2','Grade 3','Grade 4','Grade 5','Grade 6'];
+const LITERACY_LEVELS=[
+  {v:'Independent',label:'Independent'},{v:'Instructional',label:'Instructional'},
+  {v:'Frustration',label:'Frustration'},{v:'Non-Reader',label:'Non-Reader / Non-Writer'},
+  {v:'Unknown',label:'Not assessed yet'}
+];
+const NUMERACY_LEVELS=[
+  {v:'Independent',label:'Independent'},{v:'Instructional',label:'Instructional'},
+  {v:'Frustration',label:'Frustration'},{v:'Non-Numerate',label:'Non-Numerate'},
+  {v:'Unknown',label:'Not assessed yet'}
+];
+const CATEGORIES={
+  A:{label:'A — Home can reinforce',cls:'cat-A',desc:'Guardian literate, available, and responsive. Send home practice.'},
+  B:{label:'B — Partial home support',cls:'cat-B',desc:'Some support at home. Targeted take-home packs.'},
+  C:{label:'C — Low home support',cls:'cat-C',desc:'Low guardian literacy AND availability. Priority for in-school intervention.'},
+  D:{label:'D — Needs follow-up',cls:'cat-D',desc:'Insufficient information. Schedule a home visit or parent conference.'},
+  UNSET:{label:'Not yet profiled',cls:'gray',desc:'Profile not completed.'}
+};
+/* Removed Sinugbuanong Binisaya (same as Cebuano) */
+const DEFAULT_LANGUAGES=['English','Filipino','Cebuano','Ilocano','Hiligaynon','Waray','Bikol','Kapampangan','Pangasinan','Tausug','Chavacano','Tagalog'];
+const RISK_FLAGS=['Frequent Absences','Failing Grades','Behavioral Concerns','Health/Nutrition','Family/Financial','Child Protection','Solo Parent Household','Orphaned/Guardian Only','Working Student','Other'];
+const HOME_ENV_OPTIONS=['Has books','Quiet study space','Has internet','Has device','Older sibling helps','Extended family helps','Others'];
+
+/* ==========================================================
+   STATE
+   ========================================================== */
+let db=null, useFallback=false, cache=[];
+let schoolContext=null;
+let parsedSF1=null;
+let savingProfile=false;   // guard against double-save race
+
+/* ==========================================================
+   STORAGE
+   ========================================================== */
+function openDB(){
+  return new Promise((resolve)=>{
+    if(!('indexedDB' in window)){useFallback=true;return resolve(false);}
+    const req=indexedDB.open(DB_NAME,1);
+    req.onupgradeneeded=(e)=>{
+      const d=e.target.result;
+      if(!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE,{keyPath:'id'});
+      if(!d.objectStoreNames.contains(META_STORE)) d.createObjectStore(META_STORE);
+    };
+    req.onsuccess=(e)=>{db=e.target.result;resolve(true);};
+    req.onerror=()=>{useFallback=true;resolve(false);};
+  });
+}
+function idbPut(r){return new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(r);tx.oncomplete=res;tx.onerror=rej;});}
+function idbGetAll(){return new Promise((res,rej)=>{const tx=db.transaction(STORE,'readonly');const r=tx.objectStore(STORE).getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=rej;});}
+function idbDelete(id){return new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(id);tx.oncomplete=res;tx.onerror=rej;});}
+function idbClear(){return new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).clear();tx.oncomplete=res;tx.onerror=rej;});}
+
+const LS_KEY='learner_profiling_v1';
+const CTX_KEY='learner_profiling_context';
+function lsLoad(){try{return JSON.parse(localStorage.getItem(LS_KEY)||'[]')}catch(e){return[]}}
+function lsSave(a){localStorage.setItem(LS_KEY,JSON.stringify(a));}
+
+async function loadAll(){
+  if(useFallback){cache=lsLoad();}else{cache=await idbGetAll();}
+  loadContext();
+  return cache;
+}
+async function persist(rec){
+  if(useFallback){const a=lsLoad();const i=a.findIndex(x=>x.id===rec.id);if(i>=0)a[i]=rec;else a.push(rec);lsSave(a);}
+  else{await idbPut(rec);}
+  const i=cache.findIndex(x=>x.id===rec.id);
+  if(i>=0)cache[i]=rec;else cache.push(rec);
+}
+async function removeRec(id){
+  if(useFallback){lsSave(lsLoad().filter(x=>x.id!==id));}
+  else{await idbDelete(id);}
+  cache=cache.filter(x=>x.id!==id);
+}
+async function clearAll(){
+  if(useFallback){lsSave([]);}
+  else{await idbClear();}
+  cache=[];
+}
+function loadContext(){
+  try{const raw=localStorage.getItem(CTX_KEY);schoolContext=raw?JSON.parse(raw):null;}catch(e){schoolContext=null;}
+}
+function saveContext(){
+  if(schoolContext) localStorage.setItem(CTX_KEY, JSON.stringify(schoolContext));
+  else localStorage.removeItem(CTX_KEY);
+}
+
+/* ==========================================================
+   PIN
+   ========================================================== */
+function getPin(){return localStorage.getItem('lp_meta_pin')||'1234';}
+function setPin(v){localStorage.setItem('lp_meta_pin',v);}
+function lockScreen(){
+  document.getElementById('lock-screen').classList.add('active');
+  document.getElementById('lock-pin').value='';
+  document.getElementById('lock-err').classList.remove('show');
+  setTimeout(()=>document.getElementById('lock-pin').focus(),100);
+}
+function unlockScreen(){
+  const entered=document.getElementById('lock-pin').value.trim();
+  if(entered===getPin()){
+    document.getElementById('lock-screen').classList.remove('active');
+    document.getElementById('app-shell').style.display='block';
+    // FIX: render from already-loaded cache — no blank state
+    renderRoster();
+  } else {
+    document.getElementById('lock-err').classList.add('show');
+  }
+}
+document.getElementById('lock-pin').addEventListener('keydown',e=>{if(e.key==='Enter')unlockScreen();});
+function changePin(){
+  const v=document.getElementById('pin-new').value.trim();
+  if(!/^\d{4,6}$/.test(v)){toast('PIN must be 4–6 digits','err');return;}
+  setPin(v); document.getElementById('pin-new').value=''; toast('PIN updated','ok');
+}
+
+/* ==========================================================
+   TOAST
+   ========================================================== */
+let toastTimer;
+function toast(msg,kind){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.className='toast show '+(kind||'');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{t.className='toast';},2800);
+}
+
+/* ==========================================================
+   HELPERS
+   ========================================================== */
+function esc(s){
+  if(s===undefined||s===null)return '';
+  return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+}
+function blankLearner(){
+  return {
+    id:'L'+Date.now()+Math.floor(Math.random()*1000),
+    name:'', nameOriginal:'', lastNameSortKey:'', sf1Order:0,
+    lrn:'', grade:'', section:'', sex:'', dob:'',
+    age:'', religion:'', address:'', motherTongue:'',
+    guardianName:'', guardianRelationship:'', contact:'',
+    languages:[],
+    readingLevel:'Unknown', writingLevel:'Unknown', numeracyLevel:'Unknown',
+    guardianLiteracy:'Unknown', guardianAvailability:'Unknown',
+    parentResponsive:'Unknown', homeEnvironment:[], homeEnvironmentOther:'',
+    notes:'',
+    aralRecipient:false, sbfpRecipient:false, lardoFlag:false,
+    pwdFlag:false, pwdType:'', ipFlag:false, ipGroup:'',
+    riskFlags:[], riskOther:'',
+    category:'UNSET', categoryOverride:'',
+    createdAt:new Date().toISOString(), updatedAt:new Date().toISOString()
+  };
+}
+
+/* ==========================================================
+   CATEGORY LOGIC
+   ========================================================== */
+function suggestCategory(p){
+  if(!p) return 'UNSET';
+  const gl=p.guardianLiteracy, av=p.guardianAvailability;
+  const env=p.homeEnvironment||[], resp=p.parentResponsive;
+  const profiled=p.readingLevel && p.readingLevel!=='Unknown';
+  if(!profiled) return 'UNSET';
+  if(gl==='Unknown'&&av==='Unknown'&&resp==='Unknown') return 'D';
+  if(gl==='No'&&(av==='Works away'||av==='Unknown')) return 'C';
+  if(gl==='No'&&av==='Part-time'&&resp==='No') return 'C';
+  const envStrong=env.includes('Has books')||env.includes('Quiet study space');
+  if(gl==='Yes'&&(av==='Full-time home'||av==='Part-time')&&resp==='Yes'&&envStrong) return 'A';
+  if(gl==='Yes'||av==='Full-time home'||resp==='Yes') return 'B';
+  return 'D';
+}
+
+/* ==========================================================
+   SF1 PARSING
+   ========================================================== */
+const SF1_COLS = {
+  lrn:0, name:2, sex:6, dob:7, age:9, motherTongue:11, religion:13,
+  barangay:16, municipality:17, province:18,
+  fatherName:28, motherName:30, guardianName:36, guardianRel:40, contact:44
+};
+
+function rowToLearner(raw, ctx){
+  const rec = blankLearner();
+  rec.grade = ctx?.grade || '';
+  rec.section = ctx?.section || '';
+  if(raw.lrn && /^\d{8,12}$/.test(String(raw.lrn).trim())){
+    rec.lrn = String(raw.lrn).trim();
+  }
+  if(raw.name){
+    rec.nameOriginal = String(raw.name).trim();
+    rec.name = formatSF1Name(raw.name);
+    const lastPart = rec.nameOriginal.split(',')[0].trim();
+    rec.lastNameSortKey = lastPart.toLowerCase();
+  }
+  if(raw.sex){
+    const s=String(raw.sex).toUpperCase().trim();
+    if(s==='M'||s==='MALE') rec.sex='M';
+    else if(s==='F'||s==='FEMALE') rec.sex='F';
+  }
+  if(raw.dob){const iso=parseSF1Date(raw.dob); if(iso) rec.dob=iso;}
+  if(raw.age && /^\d+$/.test(String(raw.age).trim())) rec.age=String(raw.age).trim();
+  if(raw.motherTongue){
+    rec.motherTongue=String(raw.motherTongue).trim();
+    rec.languages = splitLanguages(raw.motherTongue);
+  }
+  if(raw.religion) rec.religion=String(raw.religion).trim();
+  const addrParts = [
+    raw.barangay ? String(raw.barangay).trim() : '',
+    raw.municipality ? String(raw.municipality).trim() : '',
+    raw.province ? String(raw.province).trim() : ''
+  ].filter(p => p && p.length>0 && p.toLowerCase() !== 'n/a' && p.toLowerCase() !== 'address');
+  if(addrParts.length) rec.address = addrParts.join(', ');
+  if(raw.fatherName && String(raw.fatherName).trim()) rec.guardianName=String(raw.fatherName).trim();
+  else if(raw.motherName && String(raw.motherName).trim()) rec.guardianName=String(raw.motherName).trim();
+  else if(raw.guardianName && String(raw.guardianName).trim()) rec.guardianName=String(raw.guardianName).trim();
+  if(raw.guardianRel) rec.guardianRelationship=String(raw.guardianRel).trim();
+  if(raw.contact) rec.contact=String(raw.contact).trim();
+  rec.category='UNSET';
+  return rec;
+}
+
+function formatSF1Name(raw){
+  if(!raw) return '';
+  const parts = String(raw).split(',').map(s=>s.trim()).filter(s=>s && s!=='-' && s!=='.');
+  if(parts.length<2) return String(raw).trim();
+  const [last,...rest] = parts;
+  const firstMiddle = rest.join(' ').replace(/\s+/g,' ').trim();
+  return (firstMiddle+' '+last).replace(/\s+/g,' ').trim();
+}
+
+function parseSF1Date(s){
+  s=String(s).trim();
+  let m=s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);
+  if(m){const [_,mm,dd,yyyy]=m; return `${yyyy}-${mm.padStart(2,'0')}-${dd.padStart(2,'0')}`;}
+  m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if(m){const [_,yyyy,mm,dd]=m; return `${yyyy}-${mm.padStart(2,'0')}-${dd.padStart(2,'0')}`;}
+  return null;
+}
+
+function splitLanguages(raw){
+  if(!raw) return [];
+  const parts = String(raw).split('/').map(s=>s.trim()).filter(Boolean);
+  const out=[];
+  for(const p of parts){
+    const canon = DEFAULT_LANGUAGES.find(d=>d.toLowerCase().startsWith(p.toLowerCase().slice(0,6)));
+    out.push(canon || p);
+  }
+  return [...new Set(out)];
+}
+
+function parseSF1Grid(grid){
+  const ctx = detectSchoolContext(grid);
+  let headerRow = -1;
+  for(let i=0;i<Math.min(grid.length,20);i++){
+    const row=grid[i]||[];
+    for(let c=0;c<row.length;c++){
+      if(String(row[c]||'').trim().toUpperCase()==='LRN'){headerRow=i;break;}
+    }
+    if(headerRow>=0)break;
+  }
+  if(headerRow<0) return {ctx,learners:[],error:'Could not find LRN header row. Is this really an SF1?'};
+
+  const learners=[];
+  let order=1;
+  for(let i=headerRow+1;i<grid.length;i++){
+    const row=grid[i]||[];
+    const a=String(row[SF1_COLS.lrn]||'').trim();
+    const b=String(row[1]||'').trim();
+    const nameCell=String(row[SF1_COLS.name]||'').trim();
+    if(!a || !/^\d{8,12}$/.test(a)) continue;
+    if(b.toUpperCase().includes('TOTAL')||b.toUpperCase().includes('COMBINED')) continue;
+    if(!nameCell || nameCell.length<2) continue;
+    const raw={};
+    for(const k in SF1_COLS) raw[k]=row[SF1_COLS[k]];
+    const L = rowToLearner(raw, ctx);
+    L.sf1Order = order++;
+    learners.push(L);
+  }
+  return {ctx, learners, error:null};
+}
+
+function detectSchoolContext(grid){
+  const ctx={schoolId:'',schoolName:'',region:'',division:'',district:'',sy:'',grade:'',section:''};
+  const scan=(label,setter)=>{
+    for(let i=0;i<Math.min(grid.length,10);i++){
+      const row=grid[i]||[];
+      for(let c=0;c<row.length;c++){
+        const cell=String(row[c]||'').trim().toLowerCase();
+        if(cell===label.toLowerCase()){
+          for(let k=c+1;k<row.length;k++){
+            const v=String(row[k]||'').trim();
+            if(v){setter(v);return;}
+          }
+        }
+      }
+    }
+  };
+  scan('School ID', v=>ctx.schoolId=v);
+  scan('School Name', v=>ctx.schoolName=v);
+  scan('School Year', v=>ctx.sy=v);
+  scan('Grade Level', v=>{
+    const m=v.match(/Grade\s*([K6-7]?\d?)/i);
+    ctx.grade = m ? 'Grade '+m[1].replace(/^0/,'') : v;
+  });
+  scan('Section', v=>ctx.section=v);
+  scan('Region', v=>ctx.region=v);
+  scan('Division', v=>ctx.division=v);
+  scan('District', v=>ctx.district=v);
+  return ctx;
+}
+
+/* ==========================================================
+   FILE UPLOAD / PASTE
+   ========================================================== */
+function handleSF1File(ev){
+  const file=ev.target.files[0];
+  if(!file)return;
+  if(typeof XLSX==='undefined'){
+    toast('SheetJS not loaded — use Paste fallback','err');
+    ev.target.value='';
+    return;
+  }
+  const reader=new FileReader();
+  reader.onload=(e)=>{
+    try{
+      const data=new Uint8Array(e.target.result);
+      const wb=XLSX.read(data,{type:'array'});
+      const sheetName=wb.SheetNames.find(n=>/school.?form|sf1/i.test(n))||wb.SheetNames[0];
+      const ws=wb.Sheets[sheetName];
+      const grid=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
+      const result=parseSF1Grid(grid);
+      if(result.error){toast(result.error,'err');return;}
+      parsedSF1=result;
+      renderImportPreview();
+      toast(`Detected ${result.learners.length} learners`,'ok');
+    }catch(err){toast('Failed to read file: '+err.message,'err');}
+    ev.target.value='';
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function handleSF1Paste(){
+  const text=document.getElementById('sf1-paste').value;
+  if(!text.trim()){toast('Paste some rows first','err');return;}
+  const lines=text.split(/\r?\n/);
+  const grid=lines.map(line=>line.split(/\t|\s*\|\s*/).map(c=>c.trim()));
+  const result=parseSF1Grid(grid);
+  if(result.error){toast(result.error,'err');return;}
+  parsedSF1=result;
+  renderImportPreview();
+  toast(`Detected ${result.learners.length} learners`,'ok');
+}
+
+/* ==========================================================
+   IMPORT PREVIEW
+   ========================================================== */
+function renderImportPreview(){
+  if(!parsedSF1)return;
+  const ctx=parsedSF1.ctx;
+  const learners=parsedSF1.learners;
+
+  const statuses = learners.map(L=>{
+    const existing = L.lrn ? cache.find(x=>x.lrn && x.lrn===L.lrn) : null;
+    return {learner:L, existing, checked:L._selected!==false};
+  });
+
+  let ctxHtml = `
+    <div class="alert ok"><div class="ic">🏫</div>
+      <div><b>School context detected from SF1</b><br><span class="small">Stored as your active class for printed sheets.</span></div></div>
+    <div class="school-context mb">
+      ${ctx.schoolId?`<div class="item"><span class="lbl">School ID</span><span class="val">${esc(ctx.schoolId)}</span></div>`:''}
+      ${ctx.schoolName?`<div class="item"><span class="lbl">School Name</span><span class="val">${esc(ctx.schoolName)}</span></div>`:''}
+      ${ctx.region?`<div class="item"><span class="lbl">Region</span><span class="val">${esc(ctx.region)}</span></div>`:''}
+      ${ctx.division?`<div class="item"><span class="lbl">Division</span><span class="val">${esc(ctx.division)}</span></div>`:''}
+      ${ctx.district?`<div class="item"><span class="lbl">District</span><span class="val">${esc(ctx.district)}</span></div>`:''}
+      ${ctx.sy?`<div class="item"><span class="lbl">School Year</span><span class="val">${esc(ctx.sy)}</span></div>`:''}
+      ${ctx.grade?`<div class="item"><span class="lbl">Grade Level</span><span class="val">${esc(ctx.grade)}</span></div>`:''}
+      ${ctx.section?`<div class="item"><span class="lbl">Section</span><span class="val">${esc(ctx.section)}</span></div>`:''}
+    </div>`;
+
+  const newCount=statuses.filter(s=>!s.existing).length;
+  const existCount=statuses.filter(s=>s.existing).length;
+
+  let rowsHtml=statuses.map((s,idx)=>{
+    const L=s.learner;
+    const badge=s.existing
+      ? `<span class="badge" style="background:#fef3c7;color:#92400e">Exists — identity update</span>`
+      : `<span class="badge cat-A">New</span>`;
+    return `<tr>
+      <td><input type="checkbox" ${s.checked?'checked':''} onchange="toggleSF1Row(${idx},this.checked)"></td>
+      <td class="mono small">${esc(L.lrn||'—')}</td>
+      <td><b>${esc(L.name)}</b>${L.nameOriginal?`<div class="small text-faint">${esc(L.nameOriginal)}</div>`:''}</td>
+      <td>${esc(L.sex||'—')}</td>
+      <td>${esc(L.dob||'—')}</td>
+      <td class="small">${esc(L.religion||'—')}</td>
+      <td class="small">${esc(L.address||'—')}</td>
+      <td class="small">${esc((L.languages||[]).join(', ')||'—')}</td>
+      <td>${badge}</td>
+    </tr>`;
+  }).join('');
+
+  const html=`
+    ${ctxHtml}
+    <div class="divider"></div>
+    <div class="row mb">
+      <b>${learners.length} learners parsed</b>
+      <span class="small text-soft">· ${newCount} new · ${existCount} already exist</span>
+      <div class="spacer" style="flex:1"></div>
+      <button class="btn btn-outline btn-sm" onclick="sf1SelectAll(true)">Select all</button>
+      <button class="btn btn-outline btn-sm" onclick="sf1SelectAll(false)">Select none</button>
+    </div>
+    <div class="table-wrap">
+      <table class="roster">
+        <thead><tr>
+          <th style="width:30px">✓</th><th>LRN</th><th>Display Name</th><th>Sex</th>
+          <th>DOB</th><th>Religion</th><th>Address</th><th>Languages</th><th>Status</th>
+        </tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
+    <div class="row mt" style="justify-content:flex-end">
+      <button class="btn btn-primary" onclick="confirmSF1Import()">📥 Import Selected Learners</button>
+    </div>`;
+  document.getElementById('import-preview').innerHTML=html;
+}
+
+function toggleSF1Row(idx,checked){
+  if(!parsedSF1)return;
+  parsedSF1.learners[idx]._selected=checked;
+}
+function sf1SelectAll(state){
+  if(!parsedSF1)return;
+  parsedSF1.learners.forEach(L=>L._selected=state);
+  document.querySelectorAll('#import-preview input[type=checkbox]').forEach(cb=>cb.checked=state);
+}
+
+async function confirmSF1Import(){
+  if(!parsedSF1){toast('Nothing to import','err');return;}
+  const ctx=parsedSF1.ctx;
+  schoolContext={...(schoolContext||{}),...ctx};
+  saveContext();
+  updateSidebarSchoolInfo();
+
+  let added=0,updated=0,skipped=0;
+  const existingMaxOrder = cache.reduce((m,x)=>Math.max(m,x.sf1Order||0), 0);
+
+  for(let i=0;i<parsedSF1.learners.length;i++){
+    const L=parsedSF1.learners[i];
+    if(L._selected===false){skipped++;continue;}
+    const existing = L.lrn ? cache.find(x=>x.lrn && x.lrn===L.lrn) : null;
+    if(existing){
+      const identityKeys=['name','nameOriginal','lastNameSortKey','lrn','grade','section','sex','dob','age','religion','address','motherTongue','guardianName','guardianRelationship','contact','languages'];
+      identityKeys.forEach(k=>{
+        if(L[k]!==undefined && L[k]!=='' && (Array.isArray(L[k])?L[k].length:true)){
+          existing[k]=L[k];
+        }
+      });
+      existing.updatedAt=new Date().toISOString();
+      await persist(existing);
+      updated++;
+    } else {
+      L.id='L'+Date.now()+Math.floor(Math.random()*10000)+i;
+      L.sf1Order = existingMaxOrder + i + 1;
+      L.createdAt=new Date().toISOString();
+      L.updatedAt=L.createdAt;
+      L.category='UNSET';
+      await persist(L);
+      added++;
+    }
+  }
+  parsedSF1=null;
+  document.getElementById('import-preview').innerHTML='';
+  document.getElementById('sf1-paste').value='';
+  renderRoster();
+  toast(`Import complete: ${added} new, ${updated} updated, ${skipped} skipped`,'ok');
+  switchView('roster');
+}
+
+/* ==========================================================
+   ROSTER  (FIX: no re-fetch — reads cache directly)
+   ========================================================== */
+function renderRoster(){
+  updateSidebarSchoolInfo();
+
+  const q=(document.getElementById('f-search').value||'').toLowerCase().trim();
+  const gf=document.getElementById('f-grade').value;
+  const cf=document.getElementById('f-cat').value;
+  const ff=document.getElementById('f-flag').value;
+  const of=document.getElementById('f-order').value;
+
+  const gsel=document.getElementById('f-grade');
+  if(gsel.options.length===1){
+    GRADES.forEach(g=>{const o=document.createElement('option');o.value=g;o.textContent=g;gsel.appendChild(o);});
+  }
+
+  let rows=cache.slice();
+
+  // Sorting
+  if(of==='sf1'){
+    // Primary: Male first (0) then Female (1) then Unknown (2); Secondary: sf1Order
+    const sexRank = s => s==='M'?0 : s==='F'?1 : 2;
+    rows.sort((a,b)=>{
+      const ra=sexRank(a.sex), rb=sexRank(b.sex);
+      if(ra!==rb) return ra-rb;
+      const oa=a.sf1Order||9999, ob=b.sf1Order||9999;
+      if(oa!==ob) return oa-ob;
+      return (a.lastNameSortKey||'').localeCompare(b.lastNameSortKey||'');
+    });
+  } else if(of==='lastname'){
+    rows.sort((a,b)=>(a.lastNameSortKey||'').localeCompare(b.lastNameSortKey||''));
+  } else {
+    rows.sort((a,b)=>a.name.localeCompare(b.name));
+  }
+
+  if(q) rows=rows.filter(r=>r.name.toLowerCase().includes(q)||(r.lrn||'').includes(q));
+  if(gf) rows=rows.filter(r=>r.grade===gf);
+  if(cf) rows=rows.filter(r=>{const c=r.categoryOverride||r.category||'UNSET';return c===cf;});
+  if(ff){
+    rows=rows.filter(r=>{
+      if(ff==='aral')return r.aralRecipient;
+      if(ff==='sbfp')return r.sbfpRecipient;
+      if(ff==='lardo')return r.lardoFlag;
+      if(ff==='pwd')return r.pwdFlag;
+      if(ff==='ip')return r.ipFlag;
+      if(ff==='risk')return (r.riskFlags||[]).length>0||(r.riskOther||'').trim();
+      return true;
+    });
+  }
+
+  document.getElementById('filter-count').textContent=`${rows.length} of ${cache.length} learners`;
+  document.getElementById('learner-count').textContent=cache.length;
+
+  const container=document.getElementById('roster-container');
+  if(rows.length===0){
+    container.innerHTML=`
+      <div class="empty">
+        <div class="big">👥</div>
+        <h3>${cache.length===0?'No learners yet':'No matches'}</h3>
+        <p>${cache.length===0?'Start by importing your SF1 or adding a learner.':'Try clearing the filters.'}</p>
+        ${cache.length===0?`<button class="btn btn-primary" onclick="switchView('import')">📥 Import SF1</button>`:''}
+      </div>`;
+    return;
+  }
+
+  let html=`<div class="table-wrap"><table class="roster">
+    <thead><tr>
+      <th>Name</th><th>LRN</th><th>Grade</th><th>Reading</th><th>Numeracy</th>
+      <th>Home Category</th><th>Programs &amp; Flags</th><th style="text-align:right">Actions</th>
+    </tr></thead><tbody>`;
+
+  rows.forEach(r=>{
+    const cat=r.categoryOverride||r.category||'UNSET';
+    const c=CATEGORIES[cat]||CATEGORIES.UNSET;
+    const flags=[];
+    if(r.aralRecipient) flags.push('<span class="badge flag aral">ARAL</span>');
+    if(r.sbfpRecipient) flags.push('<span class="badge flag sbfp">SBFP</span>');
+    if(r.lardoFlag) flags.push('<span class="badge flag lardo">LARDO</span>');
+    if(r.pwdFlag) flags.push('<span class="badge flag pwd">PWD</span>');
+    if(r.ipFlag) flags.push('<span class="badge flag ip">IP</span>');
+    const riskCount = (r.riskFlags||[]).length + ((r.riskOther||'').trim()?1:0);
+    if(riskCount) flags.push(`<span class="badge flag risk" title="${esc([...(r.riskFlags||[]),r.riskOther].filter(Boolean).join(', '))}">⚠ ${riskCount}</span>`);
+    const notProfiled = cat==='UNSET';
+    html+=`<tr>
+      <td><b>${esc(r.name)}</b><div class="small text-faint">${esc(r.section||'—')} · ${esc(r.sex||'—')}</div></td>
+      <td class="mono small">${esc(r.lrn||'—')}</td>
+      <td>${esc(r.grade||'—')}</td>
+      <td>${levelBadge(r.readingLevel)}</td>
+      <td>${levelBadge(r.numeracyLevel)}</td>
+      <td><span class="badge ${c.cls}" title="${esc(c.desc)}">${esc(c.label)}</span>${r.categoryOverride?'<div class="small text-faint">(override)</div>':''}</td>
+      <td>${flags.join(' ')||'<span class="small text-faint">—</span>'}</td>
+      <td style="text-align:right;white-space:nowrap">
+        ${notProfiled?'<span class="badge gray" style="margin-right:4px">⏳</span>':''}
+        <button class="btn btn-outline btn-sm" onclick="openProfile('${r.id}')" title="Edit">✎</button>
+        <button class="btn btn-outline btn-sm" onclick="printLearner('${r.id}')" title="Print">🖨</button>
+        <button class="btn btn-outline btn-sm" onclick="confirmDelete('${r.id}')" title="Delete" style="color:var(--danger)">🗑</button>
+      </td>
+    </tr>`;
+  });
+  html+=`</tbody></table></div>`;
+  container.innerHTML=html;
+}
+function levelBadge(v){
+  if(!v||v==='Unknown')return `<span class="badge gray">—</span>`;
+  const cls=v==='Independent'?'cat-A':v==='Instructional'?'cat-B':v==='Frustration'?'cat-C':'cat-D';
+  return `<span class="badge ${cls}">${esc(v)}</span>`;
+}
+
+function updateSidebarSchoolInfo(){
+  const el=document.getElementById('sidebar-school-info');
+  if(!schoolContext){el.innerHTML='<em>No SF1 imported yet.</em>';return;}
+  const lines=[];
+  if(schoolContext.schoolName) lines.push(`<b>${esc(schoolContext.schoolName)}</b>`);
+  if(schoolContext.grade||schoolContext.section) lines.push([schoolContext.grade,schoolContext.section].filter(Boolean).join(' · '));
+  if(schoolContext.sy) lines.push(`SY ${esc(schoolContext.sy)}`);
+  if(schoolContext.division) lines.push(esc(schoolContext.division)+(schoolContext.district?` · ${esc(schoolContext.district)}`:''));
+  el.innerHTML=lines.join('<br>')||'<em>—</em>';
+}
+
+/* ==========================================================
+   VIEW SWITCHER
+   ========================================================== */
+function switchView(v){
+  ['roster','import','add','backup','howto'].forEach(x=>{
+    document.getElementById('view-'+x).classList.toggle('hidden',x!==v);
+  });
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
+  if(v==='roster')renderRoster();
+  if(v==='add')renderQuickAdd();
+  if(v==='import')checkXlsxStatus();
+}
+
+function checkXlsxStatus(){
+  const el=document.getElementById('xlsx-status');
+  if(typeof XLSX==='undefined'){
+    el.innerHTML=`
+      <div class="alert warn">
+        <div class="ic">⚠</div>
+        <div>
+          <b>SheetJS library not detected.</b> File upload is disabled until you download it once.<br>
+          <span class="small">Download <code>xlsx.full.min.js</code> from
+          <b>https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js</b>
+          and save it in the same folder as this <code>index.html</code>, then refresh.</span>
+        </div>
+      </div>`;
+  } else {
+    el.innerHTML=`<div class="alert ok"><div class="ic">✅</div><div><b>SheetJS ready.</b> Upload your SF1 file below.</div></div>`;
+  }
+}
+
+/* ==========================================================
+   PROFILE FORM
+   ========================================================== */
+let editingId=null;
+function openProfile(id){
+  editingId=id;
+  savingProfile=false;
+  const rec=id?cache.find(x=>x.id===id):null;
+  const p=rec||blankLearner();
+  document.getElementById('profile-title').textContent=rec?`Edit Profile — ${rec.name}`:'New Learner Profile';
+  document.getElementById('profile-body').innerHTML=profileFormHTML(p);
+  bindPills();
+  document.getElementById('profile-overlay').classList.add('open');
+}
+function closeProfile(){
+  document.getElementById('profile-overlay').classList.remove('open');
+  editingId=null;
+  savingProfile=false;
+}
+
+function profileFormHTML(p){
+  const langChips=[...new Set([...DEFAULT_LANGUAGES,...(p.languages||[])])];
+  const hasRiskOther = (p.riskFlags||[]).includes('Other');
+  const envOpts = (p.homeEnvironment||[]);
+  const hasEnvOther = envOpts.includes('Others');
+  return `
+  <div class="field">
+    <span class="eyebrow blue">Identity</span>
+    <div class="grid g3 mt">
+      <div><label>Full Name <span class="req">*</span></label>
+        <input class="input" id="p-name" value="${esc(p.name)}" placeholder="Juan Dela Cruz"></div>
+      <div><label>LRN</label>
+        <input class="input mono" id="p-lrn" value="${esc(p.lrn)}" maxlength="12"></div>
+      <div><label>Grade <span class="req">*</span></label>
+        <select class="select" id="p-grade"><option value="">Select…</option>
+          ${GRADES.map(g=>`<option ${p.grade===g?'selected':''}>${g}</option>`).join('')}
+        </select></div>
+      <div><label>Section</label><input class="input" id="p-section" value="${esc(p.section)}"></div>
+      <div><label>Sex</label>
+        <select class="select" id="p-sex"><option value="">—</option>
+          <option ${p.sex==='M'?'selected':''} value="M">Male</option>
+          <option ${p.sex==='F'?'selected':''} value="F">Female</option>
+        </select></div>
+      <div><label>Date of Birth</label><input type="date" class="input" id="p-dob" value="${esc(p.dob)}"></div>
+      <div><label>Religion</label><input class="input" id="p-religion" value="${esc(p.religion)}"></div>
+      <div style="grid-column:span 2"><label>Address</label><input class="input" id="p-address" value="${esc(p.address)}"></div>
+      <div><label>Mother Tongue</label><input class="input" id="p-mt" value="${esc(p.motherTongue)}"></div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="field">
+    <span class="eyebrow gold">Academic Levels</span>
+    <div class="grid g3 mt">
+      <div><label>Reading Level</label>
+        <select class="select" id="p-reading">${LITERACY_LEVELS.map(o=>`<option value="${o.v}" ${p.readingLevel===o.v?'selected':''}>${o.label}</option>`).join('')}</select></div>
+      <div><label>Writing Level</label>
+        <select class="select" id="p-writing">${LITERACY_LEVELS.map(o=>`<option value="${o.v}" ${p.writingLevel===o.v?'selected':''}>${o.label}</option>`).join('')}</select></div>
+      <div><label>Numeracy Level</label>
+        <select class="select" id="p-numeracy">${NUMERACY_LEVELS.map(o=>`<option value="${o.v}" ${p.numeracyLevel===o.v?'selected':''}>${o.label}</option>`).join('')}</select></div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="field">
+    <span class="eyebrow green">Home Learning Support</span>
+    <div class="grid g2 mt">
+      <div><label>Guardian's Name</label><input class="input" id="p-guardian" value="${esc(p.guardianName)}"></div>
+      <div><label>Contact No.</label><input class="input" id="p-contact" value="${esc(p.contact)}"></div>
+    </div>
+    <div class="grid g3 mt">
+      <div><label>Guardian can read &amp; write?</label>
+        <select class="select" id="p-gl">
+          <option value="Unknown" ${p.guardianLiteracy==='Unknown'?'selected':''}>Unknown</option>
+          <option value="Yes" ${p.guardianLiteracy==='Yes'?'selected':''}>Yes</option>
+          <option value="No" ${p.guardianLiteracy==='No'?'selected':''}>No</option>
+        </select></div>
+      <div><label>Guardian availability</label>
+        <select class="select" id="p-av">
+          <option value="Unknown" ${p.guardianAvailability==='Unknown'?'selected':''}>Unknown</option>
+          <option value="Full-time home" ${p.guardianAvailability==='Full-time home'?'selected':''}>Full-time at home</option>
+          <option value="Part-time" ${p.guardianAvailability==='Part-time'?'selected':''}>Part-time / nearby</option>
+          <option value="Works away" ${p.guardianAvailability==='Works away'?'selected':''}>Works away / abroad</option>
+        </select></div>
+      <div><label>Responds to school?</label>
+        <select class="select" id="p-resp">
+          <option value="Unknown" ${p.parentResponsive==='Unknown'?'selected':''}>Unknown</option>
+          <option value="Yes" ${p.parentResponsive==='Yes'?'selected':''}>Yes</option>
+          <option value="No" ${p.parentResponsive==='No'?'selected':''}>No</option>
+        </select></div>
+    </div>
+    <div class="mt"><label>Home learning environment</label>
+      <div class="pill-group mt" id="p-env-group">
+        ${HOME_ENV_OPTIONS.map(v=>pill('env',v,envOpts.includes(v))).join('')}
+      </div>
+      <div id="p-env-other-wrap" class="mt ${hasEnvOther?'':'hidden'}">
+        <label>Describe the other environment factor</label>
+        <input class="input" id="p-env-other" value="${esc(p.homeEnvironmentOther||'')}" placeholder="e.g. Grandmother reads to learner nightly">
+      </div>
+    </div>
+    <div class="mt"><label>Languages spoken at home</label>
+      <div class="pill-group mt" id="p-lang-group">
+        ${langChips.map(v=>pill('lang',v,(p.languages||[]).includes(v))).join('')}
+      </div>
+      <div class="row mt">
+        <input class="input" id="p-lang-custom" placeholder="Add another language…" style="max-width:240px">
+        <button class="btn btn-outline btn-sm" onclick="addLanguageChip()">+ Add</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="field">
+    <span class="eyebrow purple">Programs &amp; Flags</span>
+    <div class="grid g2 mt">
+      <div>
+        <label>Beneficiary programs</label>
+        <div class="pill-group mt">
+          ${pill('prog','aralRecipient',p.aralRecipient,'ARAL Program Recipient','gold')}
+          ${pill('prog','sbfpRecipient',p.sbfpRecipient,'SBFP Feeding Recipient','green')}
+          ${pill('prog','lardoFlag',p.lardoFlag,'LARDO (At Risk of Dropping Out)','red')}
+          ${pill('prog','pwdFlag',p.pwdFlag,'PWD (Person with Disability)','gold')}
+          ${pill('prog','ipFlag',p.ipFlag,'IP Member (Indigenous People)','green')}
+        </div>
+        <div class="grid g2 mt">
+          <div id="p-pwd-type-wrap" class="${p.pwdFlag?'':'hidden'}">
+            <label>PWD type / disability</label>
+            <input class="input" id="p-pwd-type" value="${esc(p.pwdType)}" placeholder="e.g. Visual, Hearing, Physical">
+          </div>
+          <div id="p-ip-group-wrap" class="${p.ipFlag?'':'hidden'}">
+            <label>IP Group / Tribe</label>
+            <input class="input" id="p-ip-group" value="${esc(p.ipGroup)}" placeholder="e.g. Mamanwa">
+          </div>
+        </div>
+      </div>
+      <div>
+        <label>Risk flags (teacher-observed)</label>
+        <div class="pill-group mt" id="p-risk-group">
+          ${RISK_FLAGS.map(v=>pill('risk',v,(p.riskFlags||[]).includes(v),null,'red')).join('')}
+        </div>
+        <div id="p-risk-other-wrap" class="mt ${hasRiskOther?'':'hidden'}">
+          <label>Describe the other risk factor</label>
+          <input class="input" id="p-risk-other" value="${esc(p.riskOther||'')}" placeholder="e.g. Frequently late due to helping at family farm">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="field">
+    <span class="eyebrow blue">Home-Support Category</span>
+    <div class="grid g2 mt">
+      <div>
+        <label>Suggested (auto)</label>
+        <div id="p-suggested" style="padding:9px 12px;background:#f8fafc;border:1px dashed var(--border);border-radius:7px;font-weight:700">—</div>
+      </div>
+      <div>
+        <label>Teacher override</label>
+        <select class="select" id="p-override">
+          <option value="">Use suggested category</option>
+          <option value="A" ${p.categoryOverride==='A'?'selected':''}>A — Home can reinforce</option>
+          <option value="B" ${p.categoryOverride==='B'?'selected':''}>B — Partial home support</option>
+          <option value="C" ${p.categoryOverride==='C'?'selected':''}>C — Low home support</option>
+          <option value="D" ${p.categoryOverride==='D'?'selected':''}>D — Needs follow-up</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Notes / Observations</label>
+    <textarea class="textarea" id="p-notes" rows="3" placeholder="…">${esc(p.notes)}</textarea>
+  </div>
+  `;
+}
+
+function pill(group,value,checked,label,color){
+  const lbl=label||value;
+  const cls=color==='red'?'red':color==='gold'?'gold':color==='green'?'green':'';
+  return `<label class="pill ${cls} ${checked?'checked':''}" data-group="${group}" data-value="${esc(value)}">
+    <input type="checkbox" ${checked?'checked':''}>
+    <span class="dot"></span><span>${esc(lbl)}</span>
+  </label>`;
+}
+
+function bindPills(){
+  document.querySelectorAll('.pill').forEach(p=>{
+    p.addEventListener('click',e=>{
+      e.preventDefault();
+      const cb=p.querySelector('input');
+      cb.checked=!cb.checked;
+      p.classList.toggle('checked',cb.checked);
+      if(p.dataset.value==='pwdFlag') document.getElementById('p-pwd-type-wrap').classList.toggle('hidden',!cb.checked);
+      if(p.dataset.value==='ipFlag') document.getElementById('p-ip-group-wrap').classList.toggle('hidden',!cb.checked);
+      if(p.dataset.value==='Other' && p.dataset.group==='risk') document.getElementById('p-risk-other-wrap').classList.toggle('hidden',!cb.checked);
+      if(p.dataset.value==='Others' && p.dataset.group==='env') document.getElementById('p-env-other-wrap').classList.toggle('hidden',!cb.checked);
+      updateSuggestedCategory();
+    });
+  });
+  ['p-reading','p-writing','p-numeracy','p-gl','p-av','p-resp'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.addEventListener('change',updateSuggestedCategory);
+  });
+  updateSuggestedCategory();
+}
+
+function collectPills(group){
+  const out=[];
+  document.querySelectorAll(`.pill[data-group="${group}"]`).forEach(p=>{
+    if(p.querySelector('input').checked) out.push(p.dataset.value);
+  });
+  return out;
+}
+function pillChecked(key){
+  const p=document.querySelector(`.pill[data-group="prog"][data-value="${key}"]`);
+  return p?p.querySelector('input').checked:false;
+}
+
+function addLanguageChip(){
+  const inp=document.getElementById('p-lang-custom');
+  const v=inp.value.trim();
+  if(!v)return;
+  const grp=document.getElementById('p-lang-group');
+  const exists=[...grp.querySelectorAll('.pill')].some(p=>p.dataset.value.toLowerCase()===v.toLowerCase());
+  if(exists){toast('Language already listed','err');return;}
+  const wrap=document.createElement('div');
+  wrap.innerHTML=pill('lang',v,true);
+  grp.appendChild(wrap.firstChild);
+  bindPills();
+  inp.value='';
+}
+
+function updateSuggestedCategory(){
+  const p={
+    readingLevel:document.getElementById('p-reading')?.value,
+    guardianLiteracy:document.getElementById('p-gl')?.value,
+    guardianAvailability:document.getElementById('p-av')?.value,
+    parentResponsive:document.getElementById('p-resp')?.value,
+    homeEnvironment:collectPills('env')
+  };
+  const cat=suggestCategory(p);
+  const c=CATEGORIES[cat];
+  const el=document.getElementById('p-suggested');
+  if(el)el.innerHTML=`<span class="badge ${c.cls}">${c.label}</span><div class="small text-soft mt">${c.desc}</div>`;
+}
+
+/* ==========================================================
+   SAVE PROFILE  (FIX: read form FIRST, guard against race)
+   ========================================================== */
+async function saveProfile(){
+  if(savingProfile) return;
+  savingProfile=true;
+  const saveBtn=document.getElementById('profile-save-btn');
+  if(saveBtn){saveBtn.disabled=true;saveBtn.textContent='Saving…';}
+
+  try{
+    // READ all form values synchronously BEFORE any await
+    const nameEl=document.getElementById('p-name');
+    const gradeEl=document.getElementById('p-grade');
+    if(!nameEl || !gradeEl){ savingProfile=false; if(saveBtn){saveBtn.disabled=false;saveBtn.textContent='💾 Save Profile';} return; }
+
+    const name=nameEl.value.trim();
+    const grade=gradeEl.value;
+    if(!name){toast('Full name is required','err');savingProfile=false;if(saveBtn){saveBtn.disabled=false;saveBtn.textContent='💾 Save Profile';}return;}
+    if(!grade){toast('Grade is required','err');savingProfile=false;if(saveBtn){saveBtn.disabled=false;saveBtn.textContent='💾 Save Profile';}return;}
+
+    const formValues = {
+      lrn: document.getElementById('p-lrn').value.trim(),
+      section: document.getElementById('p-section').value.trim(),
+      sex: document.getElementById('p-sex').value,
+      dob: document.getElementById('p-dob').value,
+      religion: document.getElementById('p-religion').value.trim(),
+      address: document.getElementById('p-address').value.trim(),
+      motherTongue: document.getElementById('p-mt').value.trim(),
+      guardianName: document.getElementById('p-guardian').value.trim(),
+      contact: document.getElementById('p-contact').value.trim(),
+      languages: collectPills('lang'),
+      readingLevel: document.getElementById('p-reading').value,
+      writingLevel: document.getElementById('p-writing').value,
+      numeracyLevel: document.getElementById('p-numeracy').value,
+      guardianLiteracy: document.getElementById('p-gl').value,
+      guardianAvailability: document.getElementById('p-av').value,
+      parentResponsive: document.getElementById('p-resp').value,
+      homeEnvironment: collectPills('env'),
+      homeEnvironmentOther: document.getElementById('p-env-other')?.value.trim()||'',
+      notes: document.getElementById('p-notes').value.trim(),
+      aralRecipient: pillChecked('aralRecipient'),
+      sbfpRecipient: pillChecked('sbfpRecipient'),
+      lardoFlag: pillChecked('lardoFlag'),
+      pwdFlag: pillChecked('pwdFlag'),
+      pwdType: document.getElementById('p-pwd-type')?.value.trim()||'',
+      ipFlag: pillChecked('ipFlag'),
+      ipGroup: document.getElementById('p-ip-group')?.value.trim()||'',
+      riskFlags: collectPills('risk'),
+      riskOther: document.getElementById('p-risk-other')?.value.trim()||'',
+      categoryOverride: document.getElementById('p-override').value||''
+    };
+
+    // Determine existing record
+    const existingId = editingId;
+    const existing = existingId ? cache.find(x=>x.id===existingId) : null;
+    const base = existing || blankLearner();
+
+    const rec = {
+      ...base,
+      id: existing ? existing.id : base.id,
+      name, grade,
+      ...formValues,
+      updatedAt: new Date().toISOString()
+    };
+    // Preserve sf1Order if existing — critical so edited learner doesn't jump
+    if(existing && existing.sf1Order) rec.sf1Order = existing.sf1Order;
+    if(!existing && !rec.sf1Order){
+      rec.sf1Order = cache.reduce((m,x)=>Math.max(m,x.sf1Order||0),0)+1;
+    }
+    // Update sort key
+    if(!rec.lastNameSortKey || rec.name!==base.name){
+      if(rec.nameOriginal){
+        rec.lastNameSortKey=rec.nameOriginal.split(',')[0].trim().toLowerCase();
+      } else {
+        const parts=rec.name.split(/\s+/);
+        rec.lastNameSortKey=(parts[parts.length-1]||'').toLowerCase();
+      }
+    }
+    rec.category=suggestCategory(rec);
+
+    await persist(rec);
+    closeProfile();
+    renderRoster();
+    toast(existing?'Profile updated':'Learner added','ok');
+  } finally {
+    savingProfile=false;
+    if(saveBtn){saveBtn.disabled=false;saveBtn.textContent='💾 Save Profile';}
+  }
+}
+
+/* ==========================================================
+   QUICK ADD
+   ========================================================== */
+function renderQuickAdd(){
+  document.getElementById('quick-add-form').innerHTML=profileFormHTML(blankLearner())+
+    `<div class="row mt"><button class="btn btn-primary" onclick="quickAdd()">➕ Add Learner</button></div>`;
+  bindPills();
+}
+async function quickAdd(){
+  if(savingProfile) return;
+  savingProfile=true;
+  try{
+    const nameEl=document.getElementById('p-name');
+    const gradeEl=document.getElementById('p-grade');
+    const name=nameEl.value.trim();
+    const grade=gradeEl.value;
+    if(!name||!grade){toast('Name and grade are required','err');return;}
+    const rec={
+      ...blankLearner(),
+      name,grade,
+      lrn:document.getElementById('p-lrn').value.trim(),
+      section:document.getElementById('p-section').value.trim(),
+      sex:document.getElementById('p-sex').value,
+      dob:document.getElementById('p-dob').value,
+      religion:document.getElementById('p-religion').value.trim(),
+      address:document.getElementById('p-address').value.trim(),
+      motherTongue:document.getElementById('p-mt').value.trim(),
+      guardianName:document.getElementById('p-guardian').value.trim(),
+      contact:document.getElementById('p-contact').value.trim(),
+      languages:collectPills('lang'),
+      readingLevel:document.getElementById('p-reading').value,
+      writingLevel:document.getElementById('p-writing').value,
+      numeracyLevel:document.getElementById('p-numeracy').value,
+      guardianLiteracy:document.getElementById('p-gl').value,
+      guardianAvailability:document.getElementById('p-av').value,
+      parentResponsive:document.getElementById('p-resp').value,
+      homeEnvironment:collectPills('env'),
+      homeEnvironmentOther:document.getElementById('p-env-other')?.value.trim()||'',
+      notes:document.getElementById('p-notes').value.trim(),
+      aralRecipient:pillChecked('aralRecipient'),
+      sbfpRecipient:pillChecked('sbfpRecipient'),
+      lardoFlag:pillChecked('lardoFlag'),
+      pwdFlag:pillChecked('pwdFlag'),
+      pwdType:document.getElementById('p-pwd-type')?.value.trim()||'',
+      ipFlag:pillChecked('ipFlag'),
+      ipGroup:document.getElementById('p-ip-group')?.value.trim()||'',
+      riskFlags:collectPills('risk'),
+      riskOther:document.getElementById('p-risk-other')?.value.trim()||'',
+      categoryOverride:document.getElementById('p-override').value||''
+    };
+    const parts=rec.name.split(/\s+/);
+    rec.lastNameSortKey=(parts[parts.length-1]||'').toLowerCase();
+    rec.sf1Order=cache.reduce((m,x)=>Math.max(m,x.sf1Order||0),0)+1;
+    rec.category=suggestCategory(rec);
+    await persist(rec);
+    toast('Learner added','ok');
+    renderQuickAdd();
+    switchView('roster');
+  } finally { savingProfile=false; }
+}
+
+/* ==========================================================
+   DELETE
+   ========================================================== */
+let pendingDelete=null;
+function confirmDelete(id){
+  pendingDelete=id;
+  const r=cache.find(x=>x.id===id);
+  document.getElementById('confirm-title').textContent='Delete learner?';
+  document.getElementById('confirm-msg').innerHTML=`This will permanently remove <b>${esc(r?.name||'this learner')}</b> from this device.`;
+  document.getElementById('confirm-overlay').classList.add('open');
+  document.getElementById('confirm-yes').onclick=async ()=>{
+    await removeRec(pendingDelete); closeConfirm(); renderRoster(); toast('Learner deleted','ok');
+  };
+}
+function closeConfirm(){document.getElementById('confirm-overlay').classList.remove('open');pendingDelete=null;}
+function wipeAll(){
+  document.getElementById('confirm-title').textContent='Delete ALL data?';
+  document.getElementById('confirm-msg').innerHTML=`This will erase <b>all ${cache.length} learner records</b> on this laptop. Cannot be undone.`;
+  document.getElementById('confirm-overlay').classList.add('open');
+  document.getElementById('confirm-yes').onclick=async ()=>{
+    await clearAll();
+    schoolContext=null; saveContext(); updateSidebarSchoolInfo();
+    closeConfirm(); renderRoster(); toast('All data deleted','ok');
+  };
+}
+
+/* ==========================================================
+   PRINT LEARNER
+   ========================================================== */
+function printLearner(id){
+  const r=cache.find(x=>x.id===id);
+  if(!r){toast('Learner not found','err');return;}
+  const cat=r.categoryOverride||r.category||'UNSET';
+  const c=CATEGORIES[cat];
+  const today=new Date().toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'});
+
+  const flags=[];
+  if(r.aralRecipient) flags.push('ARAL Program Recipient');
+  if(r.sbfpRecipient) flags.push('SBFP Feeding Recipient');
+  if(r.lardoFlag) flags.push('LARDO (At Risk of Dropping Out)');
+  if(r.pwdFlag) flags.push('PWD'+(r.pwdType?` — ${r.pwdType}`:''));
+  if(r.ipFlag) flags.push('IP Member'+(r.ipGroup?` — ${r.ipGroup}`:''));
+  const riskList=[...(r.riskFlags||[])];
+  if((r.riskOther||'').trim()) riskList.push(r.riskOther.trim());
+
+  const envList=[...(r.homeEnvironment||[])];
+  if((r.homeEnvironmentOther||'').trim()) envList.push(r.homeEnvironmentOther.trim());
+
+  const ctx=schoolContext||{};
+  const regionLine = [
+    ctx.region ? (ctx.region.toLowerCase().startsWith('region') ? ctx.region : 'Region '+ctx.region) : '',
+    ctx.division ? (ctx.division.toLowerCase().startsWith('division') ? ctx.division : 'Division of '+ctx.division) : '',
+    ctx.district ? (ctx.district.toLowerCase().includes('district') ? ctx.district : ctx.district+' District') : ''
+  ].filter(Boolean).join(' • ');
+
+  document.getElementById('print-area').innerHTML=`
+    <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:14px">
+      <div style="font-size:11px;text-transform:uppercase;font-weight:700">Republic of the Philippines</div>
+      <div style="font-size:15px;font-weight:800;text-transform:uppercase;color:#003366">Department of Education</div>
+      <div style="font-size:10.5px">${esc(regionLine || '—')}</div>
+      <div style="font-size:12px;font-weight:700;margin-top:4px">${esc(ctx.schoolName||'______________________')}</div>
+      <div style="font-size:10.5px">School ID: ${esc(ctx.schoolId||'—')} • SY ${esc(ctx.sy||'—')}</div>
+      <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;margin-top:6px">LEARNER PROFILING RECORD</div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:10.5px">
+      <div><b>Date Printed:</b> ${today}</div>
+      <div><b>Record ID:</b> ${esc(r.id)}</div>
+    </div>
+
+    <h3 style="font-size:12px;background:#eef2ff;padding:5px 8px;margin:10px 0 6px;color:#003366">IDENTITY</h3>
+    <table style="width:100%;border-collapse:collapse;font-size:11px">
+      <tr><td style="padding:3px 0;width:25%"><b>Full Name:</b></td><td>${esc(r.name)}</td>
+          <td style="width:18%"><b>LRN:</b></td><td>${esc(r.lrn||'—')}</td></tr>
+      <tr><td style="padding:3px 0"><b>Grade:</b></td><td>${esc(r.grade||'—')}</td>
+          <td><b>Section:</b></td><td>${esc(r.section||'—')}</td></tr>
+      <tr><td style="padding:3px 0"><b>Sex:</b></td><td>${esc(r.sex==='M'?'Male':r.sex==='F'?'Female':r.sex||'—')}</td>
+          <td><b>Date of Birth:</b></td><td>${esc(r.dob||'—')}</td></tr>
+      <tr><td style="padding:3px 0"><b>Religion:</b></td><td>${esc(r.religion||'—')}</td>
+          <td><b>Mother Tongue:</b></td><td>${esc(r.motherTongue||'—')}</td></tr>
+      <tr><td style="padding:3px 0"><b>Address:</b></td><td colspan="3">${esc(r.address||'—')}</td></tr>
+      <tr><td style="padding:3px 0"><b>Guardian:</b></td><td colspan="3">${esc(r.guardianName||'—')} ${r.contact?`<span style="color:#555"> • ${esc(r.contact)}</span>`:''}</td></tr>
+      <tr><td style="padding:3px 0"><b>Languages at home:</b></td><td colspan="3">${esc((r.languages||[]).join(', ')||'—')}</td></tr>
+    </table>
+
+    <h3 style="font-size:12px;background:#eef2ff;padding:5px 8px;margin:12px 0 6px;color:#003366">ACADEMIC LEVELS</h3>
+    <table style="width:100%;border-collapse:collapse;font-size:11px;text-align:center">
+      <tr style="background:#f8fafc">
+        <th style="padding:4px;border:1px solid #cbd5e1">Reading</th>
+        <th style="padding:4px;border:1px solid #cbd5e1">Writing</th>
+        <th style="padding:4px;border:1px solid #cbd5e1">Numeracy</th>
+      </tr>
+      <tr>
+        <td style="padding:6px;border:1px solid #cbd5e1">${esc(r.readingLevel||'—')}</td>
+        <td style="padding:6px;border:1px solid #cbd5e1">${esc(r.writingLevel||'—')}</td>
+        <td style="padding:6px;border:1px solid #cbd5e1">${esc(r.numeracyLevel||'—')}</td>
+      </tr>
+    </table>
+
+    <h3 style="font-size:12px;background:#eef2ff;padding:5px 8px;margin:12px 0 6px;color:#003366">HOME LEARNING SUPPORT</h3>
+    <table style="width:100%;border-collapse:collapse;font-size:11px">
+      <tr><td style="padding:3px 0;width:40%"><b>Guardian can read &amp; write:</b></td><td>${esc(r.guardianLiteracy||'—')}</td></tr>
+      <tr><td style="padding:3px 0"><b>Guardian availability:</b></td><td>${esc(r.guardianAvailability||'—')}</td></tr>
+      <tr><td style="padding:3px 0"><b>Responds to school:</b></td><td>${esc(r.parentResponsive||'—')}</td></tr>
+      <tr><td style="padding:3px 0"><b>Home environment:</b></td><td>${esc(envList.join(', ')||'—')}</td></tr>
+      <tr><td style="padding:3px 0"><b>Support Category:</b></td><td><b>${esc(c.label)}</b>${r.categoryOverride?' <i>(teacher override)</i>':''}</td></tr>
+      <tr><td style="padding:3px 0"><b>Interpretation:</b></td><td>${esc(c.desc)}</td></tr>
+    </table>
+
+    <h3 style="font-size:12px;background:#ede9fe;padding:5px 8px;margin:12px 0 6px;color:#5b21b6">PROGRAMS &amp; FLAGS</h3>
+    <div style="font-size:11px;padding:4px 0">
+      ${flags.length?flags.map(f=>`<div style="padding:2px 0">• ${esc(f)}</div>`).join(''):'<div style="color:#777">No beneficiary programs recorded</div>'}
+      ${riskList.length?`<div style="padding:6px 0 0"><b>Risk flags:</b> ${esc(riskList.join(', '))}</div>`:''}
+    </div>
+
+    <h3 style="font-size:12px;background:#eef2ff;padding:5px 8px;margin:12px 0 6px;color:#003366">TEACHER OBSERVATIONS</h3>
+    <p style="font-size:11px;min-height:50px;border:1px solid #cbd5e1;padding:6px;border-radius:3px">${esc(r.notes||'—')}</p>
+
+    <div style="display:flex;justify-content:space-between;margin-top:36px;font-size:11px;text-align:center">
+      <div style="width:45%"><div style="border-top:1px solid #000;padding-top:4px">Class Adviser</div></div>
+      <div style="width:45%"><div style="border-top:1px solid #000;padding-top:4px">School Head</div></div>
+    </div>
+
+    <p style="font-size:9px;color:#666;margin-top:24px;text-align:center;border-top:1px solid #ccc;padding-top:6px">
+      This record is confidential. Prepared in accordance with DepEd data privacy guidelines (RA 10173).
+    </p>
+  `;
+  document.body.classList.add('printing');
+  window.print();
+  setTimeout(()=>document.body.classList.remove('printing'),800);
+}
+
+/* ==========================================================
+   EXPORT / IMPORT
+   ========================================================== */
+function exportBackup(){
+  const payload={exportedAt:new Date().toISOString(),version:2,schoolContext,learners:cache};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=`learner-profiles-backup-${new Date().toISOString().split('T')[0]}.json`;
+  document.body.appendChild(a);a.click();a.remove();
+  URL.revokeObjectURL(url);
+  toast('Backup file downloaded','ok');
+}
+function importBackup(ev){
+  const file=ev.target.files[0]; if(!file)return;
+  const reader=new FileReader();
+  reader.onload=async (e)=>{
+    try{
+      const data=JSON.parse(e.target.result);
+      if(data.schoolContext){schoolContext=data.schoolContext;saveContext();}
+      const incoming=Array.isArray(data)?data:(data.learners||[]);
+      if(!Array.isArray(incoming))throw new Error('Invalid format');
+      let added=0,skipped=0;
+      for(const r of incoming){
+        if(!r.name)continue;
+        const key=(r.lrn||'').trim();
+        const existing=key?cache.find(x=>(x.lrn||'').trim()===key):cache.find(x=>x.name.toLowerCase()===r.name.toLowerCase()&&x.grade===r.grade);
+        if(existing){skipped++;continue;}
+        if(!r.id)r.id='L'+Date.now()+Math.floor(Math.random()*10000);
+        if(!r.lastNameSortKey){
+          const parts=r.name.split(/\s+/);
+          r.lastNameSortKey=(parts[parts.length-1]||'').toLowerCase();
+        }
+        if(!r.sf1Order) r.sf1Order=cache.reduce((m,x)=>Math.max(m,x.sf1Order||0),0)+1;
+        await persist(r); added++;
+      }
+      renderRoster(); updateSidebarSchoolInfo();
+      toast(`Imported ${added} record${added!==1?'s':''}${skipped?`, skipped ${skipped} duplicate${skipped!==1?'s':''}`:''}`,'ok');
+    }catch(err){toast('Invalid backup file','err');}
+    ev.target.value='';
+  };
+  reader.readAsText(file);
+}
+
+/* ==========================================================
+   MISC
+   ========================================================== */
+function copyText(elId){
+  const el=document.getElementById(elId);
+  if(!el)return;
+  const text=el.textContent.trim();
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(()=>toast('Copied to clipboard','ok')).catch(()=>fallbackCopy(text));
+  } else { fallbackCopy(text); }
+}
+function fallbackCopy(text){
+  const ta=document.createElement('textarea');
+  ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');toast('Copied to clipboard','ok');}
+  catch(e){toast('Copy failed — select the address manually','err');}
+  ta.remove();
+}
+
+(function setupDrop(){
+  document.addEventListener('DOMContentLoaded',()=>{
+    const dz=document.getElementById('drop-zone');
+    if(!dz)return;
+    ['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('dragover');}));
+    ['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('dragover');}));
+    dz.addEventListener('drop',e=>{
+      const files=e.dataTransfer.files;
+      if(files.length){handleSF1File({target:{files,value:''}});}
+    });
+  });
+})();
+
+(async function init(){
+  const ok=await openDB();
+  useFallback=!ok;
+  await loadAll();
+  document.getElementById('storage-status').textContent=
+    useFallback?'Storage: localStorage (limited)':`Storage: IndexedDB • ${cache.length} records`;
+  document.getElementById('learner-count').textContent=cache.length;
+  document.getElementById('lock-setup-hint').textContent=
+    localStorage.getItem('lp_meta_pin')?'':'First time? Default PIN is 1234 — change it in Backup & Restore.';
+  updateSidebarSchoolInfo();
+  setTimeout(()=>document.getElementById('lock-pin').focus(),300);
+})();
+
+window.closeConfirm=closeConfirm;
+</script>
+</body>
+</html>
